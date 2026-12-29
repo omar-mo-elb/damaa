@@ -22,6 +22,7 @@ h1{font-size:28px;line-height:1.2;color:var(--ink);margin:0 0 6px;letter-spacing
 h2{font-size:19px;color:var(--ink);margin:0 0 10px}
 p{margin:0 0 12px;max-width:70ch}
 .soft{color:var(--soft)}
+.proto{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 18px;background:#fff}.proto div{padding:12px 18px}.proto div+div{background:var(--pale)}.proto b{display:block;color:var(--ink)}
 .banner{background:#FFF3CF;color:#5B4300;padding:10px 16px;border-radius:10px;margin-bottom:18px}
 button.b,label.b{display:inline-block;font:inherit;font-weight:700;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:10px 18px;border-radius:10px;cursor:pointer}
 button.b:hover,label.b:hover{background:var(--pale)}
@@ -73,7 +74,7 @@ input[type=text],input[type=number]{font:inherit;padding:9px 12px;border:1.5px s
 .big{font-size:60px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1}
 .cm td,.cm th{text-align:center}.cm th:first-child{text-align:left}.cm .ok{background:#CFEFF6;font-weight:700}.cm .no{background:var(--redbg);color:var(--red);font-weight:700}
 ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
-@media(max-width:820px){.hear{grid-template-columns:1fr}.req,.set{grid-template-columns:1fr}.pick{grid-template-columns:1fr 1fr}#label{font-size:42px}}
+@media(max-width:820px){.hear{grid-template-columns:1fr}.req,.set,.proto{grid-template-columns:1fr}.pick{grid-template-columns:1fr 1fr}#label{font-size:42px}}
 </style>
 </head>
 <body>
@@ -87,6 +88,7 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 <section id="monitor">
 <h1 id="mhead">Listening for hidden water waste</h1>
 <p class="soft" id="mstate"></p>
+<div class="proto"><div><b>Today: a prototype using sound</b>This laptop's microphone listens to water sounds we recorded.</div><div><b>The real product: a vibration sensor</b>It will clip onto the pipe and feel the water move. We have not built or tested it yet.</div></div>
 <div class="row"><button class="b p" id="mic">Start microphone</button><span id="tests" class="row"></span></div>
 <div class="stage">
 <div class="pipewrap"><canvas id="pipe" width="1040" height="110" role="img" aria-label="Moving picture of the sound, low pitch at the bottom and high pitch at the top"></canvas></div>
@@ -112,7 +114,7 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 
 <section id="train" hidden>
 <h1>Teach Dama'a your sounds</h1>
-<p>Record each sound, then press Train. Aim for 30 training clips and 10 test clips of each. If you cannot record a flush, you can train without it. Record the test clips separately, in a different washroom if you can.</p>
+<p>These sound recordings stand in for the vibration data the real sensor would collect. Record each sound, then press Train. Aim for 30 training clips and 10 test clips of each. If you cannot record a flush, you can train without it. Record the test clips separately, in a different washroom if you can.</p>
 <fieldset><legend>1. Which sound?</legend><div class="pick" id="pickc"></div></fieldset>
 <fieldset><legend>2. What is it for?</legend><div class="pick two" id="picks"><button data-s="train"><b>Training</b><span>The model learns from these</span></button><button data-s="test"><b>Test</b><span>Kept aside to check the model honestly</span></button></div></fieldset>
 <fieldset><legend>3. Record</legend><div class="row"><button class="b p" id="rec">Record 10 seconds</button><label class="b">Add audio files<input type="file" id="file" accept="audio/*" multiple hidden></label><button class="b" id="loadp">Load practice sounds</button></div><div id="recmsg" aria-live="polite"></div></fieldset>
@@ -125,8 +127,17 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 
 <section id="how" hidden>
 <h1>How it works</h1>
+<h2>Prototype today, vibration sensor next</h2>
+<p>Water moving through a pipe makes sound, and it also makes the pipe vibrate. We use sound today because every laptop has a microphone. The real product would use vibration.</p>
+<div class="tw"><table><thead><tr><th></th><th>Prototype today</th><th>Real product</th></tr></thead><tbody>
+<tr><th>Sensor</th><td>Laptop microphone</td><td>Vibration sensor clipped onto the pipe</td></tr>
+<tr><th>What it picks up</th><td>Sound in the air</td><td>Vibration in the pipe wall</td></tr>
+<tr><th>Training data</th><td>Water sounds we recorded</td><td>New vibration recordings from real pipes</td></tr>
+<tr><th>Where the AI runs</th><td>In this web browser</td><td>On a small device beside the pipe</td></tr>
+<tr><th>Status</th><td>Working</td><td>Planned, not yet built or tested</td></tr></tbody></table></div>
+<h2>What the prototype does</h2>
 <ol class="how">
-<li><b>Listen.</b> The microphone gives 16,000 numbers a second. We look at one second at a time. In the real product a sensor on the pipe would do this.</li>
+<li><b>Listen.</b> The microphone gives 16,000 numbers a second. We look at one second at a time.</li>
 <li><b>Describe the sound.</b> We split each second into 32 pitch bands, from low to high. For each band we measure how strong it is, how much it varies, and how fast it changes. Together with the overall loudness, that makes 97 numbers.</li>
 <li><b>Recognise it.</b> A small neural network with 24 hidden units turns those 97 numbers into four scores: silence, tap, flush and leak. It learned from the clips on the Train page.</li>
 <li><b>Wait before alerting.</b> We average the scores over about a second. An alert appears only when "leak" lasts for the time in the settings. The demo uses 10 seconds. A real one would wait much longer.</li>
@@ -134,7 +145,7 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 <li><b>Ask a person.</b> The app fills in a repair request in English and Arabic. Nothing counts as approved until someone presses the button.</li>
 </ol>
 <h2>What it cannot do yet</h2>
-<p>It has only heard the sounds we recorded. A new washroom, pipe or microphone may need new clips. It has not been tested with a vibration sensor. It cannot measure how big a leak is.</p>
+<p>It has only heard the sounds we recorded. A new washroom, pipe or microphone may need new clips. The method should carry over to vibration, but the model must be trained again on vibration data before we can say it works. It cannot measure how big a leak is.</p>
 <h2>Privacy</h2>
 <p>Sound is processed inside this browser and is not sent anywhere. Live sound is not saved. Clips are saved only when you press Record or add a file.</p>
 </section>
@@ -239,7 +250,7 @@ function draw(){$("practice").hidden=!clips.some(c=>c.practice);
  $("mic").textContent=source==="mic"?"Stop":source?"Stop":"Start microphone";$("mic").className=source?"b":"b p";$("mic").disabled=!model;
  $("tests").replaceChildren(...(model?CL.filter(l=>count(l,"test")).map(l=>el("button",{className:"b",textContent:`Play test: ${NAME[l].toLowerCase()}`,onclick(){playTest(l)}})):[]));
  $("mstate").textContent=model?"Start the microphone, or play clips the model never learned from.":"There is no trained model yet. Go to Train and record your sounds, or load the practice sounds.";
- $("src").textContent=source==="mic"?"Source: microphone":source?"Source: recorded test clips":"";if(!source){$("label").textContent="Not listening";$("label").className="";$("fill").setAttribute("y",32);$("dropt").textContent="Leak heard for 0 s"}
+ $("src").textContent=source==="mic"?"Prototype input: laptop microphone":source?"Prototype input: recorded test sounds":"";if(!source){$("label").textContent="Not listening";$("label").className="";$("fill").setAttribute("y",32);$("dropt").textContent="Leak heard for 0 s"}
  rooms();results()}
 function results(){const R=$("resbody");R.replaceChildren();const t=clips.filter(c=>c.set==="test");
  if(!model||!t.length){R.append(el("p",{textContent:!model?"Train a model first.":"Record some test clips to check the model. It should be judged on sounds it has never heard."}));return}
