@@ -75,6 +75,20 @@ input[type=text],input[type=number]{font:inherit;padding:9px 12px;border:1.5px s
 .cm td,.cm th{text-align:center}.cm th:first-child{text-align:left}.cm .ok{background:#CFEFF6;font-weight:700}.cm .no{background:var(--redbg);color:var(--red);font-weight:700}
 ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 @media(max-width:820px){.hear{grid-template-columns:1fr}.req,.set,.proto{grid-template-columns:1fr}.pick{grid-template-columns:1fr 1fr}#label{font-size:42px}}
+dialog{width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:20px;background:#fff;color:var(--text);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(11,46,74,.72)}
+dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.ptop{background:var(--ink);color:#fff;padding:32px 36px 28px;position:relative}
+.ptop h2{color:#fff;font-size:34px;line-height:1.15;letter-spacing:-.03em;margin:0 44px 8px 0;outline:0}
+.ptop p{color:#C9E4EC;font-size:18px;margin:0;max-width:52ch;text-wrap:balance}
+#px{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:10px;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}#px:hover{background:#ffffff1f}
+.steps{list-style:none;margin:0;padding:30px 36px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.steps svg{width:44px;height:44px;display:block;margin-bottom:12px;fill:none;stroke:var(--deep);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.steps b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}.steps p{margin:0;font-size:15.5px}
+.pnow{margin:0 36px;padding:14px 18px;border-radius:12px;background:var(--pale);display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:15px}.pnow p{margin:0}.pnow b{color:var(--ink)}
+.pact{padding:24px 36px 30px;display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:820px){.ptop{padding:24px 20px 20px}.ptop h2{font-size:28px}.ptop p{font-size:16px}#px{top:12px;right:10px}.steps{grid-template-columns:1fr;gap:18px;padding:22px 20px}.steps li{display:grid;grid-template-columns:40px 1fr;gap:0 14px}.steps svg{width:40px;height:40px;margin:0}.pnow{margin:0 20px;grid-template-columns:1fr}.pact{padding:18px 20px 22px}.pact button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -150,6 +164,17 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 <p>Sound is processed inside this browser and is not sent anywhere. Live sound is not saved. Clips are saved only when you press Record or add a file.</p>
 </section>
 </main>
+<dialog id="intro" aria-labelledby="ptitle">
+<div class="ptop"><h2 id="ptitle" tabindex="-1" autofocus>How Dama'a works</h2><p>Dama'a listens for hidden water leaks and tells the facilities team, so they can be fixed sooner.</p><button id="px" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
+<ol class="steps">
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 18v8M13 11v22M22 4v36M31 11v22M39 18v8"/></svg><div><b>1. Listen</b><p>It picks up the sound of water, one second at a time.</p></div></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 39h34M9 32v-5M18 32V21M27 32v-8"/><path stroke="#B93A20" d="M36 32V6"/></svg><div><b>2. Recognise</b><p>A small AI model decides: silence, tap, flush or leak.</p></div></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><path d="M22 12v10l7 5"/></svg><div><b>3. Make sure</b><p>It alerts only if the leak sound keeps going, not for a quick tap.</p></div></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="17" cy="13" r="8"/><path d="M4 38c0-8 5-12 13-12 3 0 5 .5 7 1.5M26 34l5 5 9-11"/></svg><div><b>4. Ask a person</b><p>It fills in a repair request in English and Arabic. A person approves it.</p></div></li>
+</ol>
+<div class="pnow"><p><b>Today:</b> a prototype that uses a laptop microphone. A thin trickle of water stands in for a leak.</p><p><b>Next:</b> a vibration sensor that clips onto the pipe. It is planned, not built yet.</p></div>
+<div class="pact"><button class="b p" id="pgo">Explore the prototype</button><button class="b" id="pmore">Read the full details</button></div>
+</dialog>
 <script src="damaa-data.js"></script>
 <script>
 "use strict";
@@ -277,7 +302,11 @@ function synth(l,r){const x=new Float32Array(SR);let lo=0,hp=0,pv=0,g=.7+r()*.6,
  if(l==="flush"){let s=0;for(let i=0;i<SR;i++){s+=.08*(x[i]-s);x[i]=s*3}}return x}
 $("loadp").onclick=()=>{const r=rng(3);clips=[];for(const l of CL)for(let i=0;i<40;i++)clips.push({id:uid++,label:l,set:i<30?"train":"test",practice:true,x:synth(l,r)});model=null;store();draw();$("recmsg").textContent="Practice sounds loaded. Press Train the model."};
 function show(t){for(const s of["monitor","train","results","how"]){$(s).hidden=s!==t;document.querySelector(`[data-t=${s}]`)[s===t?"setAttribute":"removeAttribute"]("aria-current","page")}scrollTo(0,0)}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.t));$("loc").onchange=()=>rooms();
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.t==="how"?intro.showModal():show(b.dataset.t));
+/* The pop-up opens once per browser tab, and again from "How it works" in the menu. */
+const intro=$("intro");$("px").onclick=$("pgo").onclick=()=>intro.close();$("pmore").onclick=()=>{intro.close();show("how")};intro.onclick=e=>{if(e.target===intro)intro.close()};
+try{if(!sessionStorage.getItem("intro")){sessionStorage.setItem("intro","1");intro.showModal()}}catch(e){intro.showModal()}
+$("loc").onchange=()=>rooms();
 $("bars").replaceChildren(...CL.map(l=>el("div",{className:l},el("span",{textContent:NAME[l]}),el("i",{},el("b",{id:"bar-"+l})),el("span",{id:"pc-"+l,textContent:"0%"}))));
 (async()=>{const s=await openDb();if(s&&s.clips&&s.clips.length)unpack(s);else if(window.DAMAA_DATA)unpack(window.DAMAA_DATA);show("monitor");drawHist();draw();setInterval(step,200);setInterval(pipe,40)})();
 </script>
