@@ -98,6 +98,7 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 </header>
 <main>
 <div class="banner" id="practice" hidden><b>Practice mode.</b> These sounds were made by the computer to rehearse the screens. They are not evidence. Your first real recording removes them.</div>
+<div class="banner row" id="mine" hidden><span>You are using the project published on this site. This browser also has older clips of its own.</span><button class="b" id="usemine">Use my clips</button><button class="b" id="dropmine">Delete my clips</button></div>
 
 <section id="monitor">
 <h1 id="mhead">Listening for hidden water waste</h1>
@@ -107,6 +108,7 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 <p>Turn your sound on and play the leak. After 10 seconds, Dama'a raises an alert.</p>
 <div class="row"><span id="demo" class="row"></span><button class="b p" id="mic">Start microphone</button><span id="tests" class="row"></span></div>
 <p class="soft" style="margin:12px 0 0">These are computer-made sounds, not recordings. The AI is live: it was trained in your browser on other computer-made sounds. A real sensor would feel vibration in the pipe instead of listening.</p>
+<p class="soft" id="recnote" style="margin:8px 0 0" hidden>The microphone and the "Play test" buttons use a second model, trained on real recordings of water. Its "leak" is a tap running slowly, at 0.5 litres a minute, not a real leak.</p>
 <div class="stage">
 <div class="pipewrap"><canvas id="pipe" width="1040" height="110" role="img" aria-label="Moving picture of the sound, low pitch at the bottom and high pitch at the top"></canvas></div>
 <div class="hear">
@@ -163,6 +165,9 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 </ol>
 <h2>What it cannot do yet</h2>
 <p>The demo has only heard computer-made sounds, so it does not show how well Dama'a would do in a real washroom. A new washroom, pipe or microphone may need new clips. The method should carry over to vibration, but the model must be trained again on vibration data before we can say it works. It cannot measure how big a leak is.</p>
+<h2>The second model, trained on real recordings</h2>
+<p>The microphone and the "Play test" buttons use a second model. It learned from a public dataset and three short phone recordings of ours. Its "leak" is a slow tap, not a real leak. The Results page scores it on recordings kept aside from training. That score covers only those recordings, not every washroom or microphone.</p>
+<p>Most of these clips come from <a href="https://huggingface.co/datasets/aemreozturk/water_leakage_voice_data">Water Leakage Voice Data</a> by Öztürk, Kıymık and Özkök, <a href="https://doi.org/10.1038/s41598-025-18154-z">Scientific Reports 15, 32212 (2025)</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We cut them into one-second clips. For training, we also changed the volume and tone and mixed our own background sound into some of them.</p>
 <h2>Privacy</h2>
 <p>Sound is processed inside this browser and is not sent anywhere. Live sound is not saved. Clips are saved only when you press Record or add a file.</p>
 </section>
@@ -219,13 +224,21 @@ async function fit(items,tick){const r=rng(7),X=items.map(c=>features(c.x)),Y=it
   if(ep%8===0){tick(ep/EP);await new Promise(s=>setTimeout(s))}}
  M.trained=new Date().toISOString();M.n=n;return M}
 /* ---------- 3. Clips and saving ---------- */
-let clips=[],model=null,uid=1,pickL="silence",pickS="train",db=null;
+let clips=[],model=null,uid=1,pickL="silence",pickS="train",db=null,base="",mine=null,published=false;
 const enc=x=>{const a=new Int16Array(x.length);x.forEach((v,i)=>a[i]=Math.max(-1,Math.min(1,v))*32767);const u=new Uint8Array(a.buffer);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return Float32Array.from(new Int16Array(u.buffer),v=>v/32767)};
-const pack=()=>({version:1,model,clips:clips.map(c=>({label:c.label,set:c.set,practice:!!c.practice,a:c.a||(c.a=enc(c.x))}))});
+const pack=()=>({version:1,saved:base,model,clips:clips.map(c=>({label:c.label,set:c.set,practice:!!c.practice,a:c.a||(c.a=enc(c.x))}))});
 const unpack=d=>{clips=(d.clips||[]).filter(c=>CL.includes(c.label)).map(c=>({id:uid++,label:c.label,set:c.set==="test"?"test":"train",practice:!!c.practice,a:c.a,x:dec(c.a)}));model=d.model||null};
-function store(){try{if(db)db.transaction("k","readwrite").objectStore("k").put(pack(),"p")}catch(e){}}
-const openDb=()=>new Promise(r=>{try{const q=indexedDB.open("damaa",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{db=q.result;const g=db.transaction("k").objectStore("k").get("p");g.onsuccess=()=>r(g.result);g.onerror=()=>r()};q.onerror=()=>r()}catch(e){r()}});
+/* base = date of the newest project file this browser's copy already includes. A published file with a later date wins. */
+const put=(k,v)=>{try{if(db){const o=db.transaction("k","readwrite").objectStore("k");v?o.put(v,k):o.delete(k)}}catch(e){}};
+const store=()=>put("p",pack());
+const stamp=d=>d.saved||(d.model&&d.model.trained)||"0";
+const real=d=>!!(d&&d.clips&&d.clips.some(c=>!c.practice));
+function choose(own,pub,kept){mine=kept||null;const has=!!(own&&own.clips&&own.clips.length);
+ if(pub&&!(real(own)&&(own.saved||"")>=stamp(pub))){if(real(own)){mine=own;put("b",own)}unpack(pub);base=stamp(pub);if(has)store()}
+ else if(has){unpack(own);base=own.saved||""}
+ published=!!(pub&&model&&base===stamp(pub))}
+const openDb=()=>new Promise(r=>{try{const q=indexedDB.open("damaa",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{db=q.result;const o=db.transaction("k").objectStore("k"),g=o.get("p"),h=o.get("b");h.onsuccess=()=>r([g.result,h.result]);h.onerror=()=>r([])};q.onerror=()=>r([])}catch(e){r([])}});
 function addClips(x,label,set){if(clips.some(c=>c.practice)){clips=[];model=null}
  let k=0;for(let o=0;o+SR<=x.length;o+=SR){clips.push({id:uid++,label,set,x:x.slice(o,o+SR)});k++}model=set==="train"?null:model;store();draw();return k}
 /* ---------- 4. Sound sources ---------- */
@@ -240,7 +253,8 @@ function play(x,loop){const a=ctx(),b=a.createBuffer(1,x.length,SR);b.copyToChan
 function playTest(label){stop();endAlert();const set=clips.filter(c=>c.label===label&&c.set==="test");const x=new Float32Array(set.length*SR);set.forEach((c,i)=>x.set(c.x,i*SR));loopIn(x,"clips")}
 function loopIn(x,from){source=from;playing=play(x,true);let o=0,last=performance.now();timer=setInterval(()=>{const now=performance.now();let n=Math.min(SR,Math.round((now-last)*SR/1000));last=now;const y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[(o+i)%x.length];o+=n;if(n)push(y)},60);draw()}
 /* ---------- 5. Live decision and alert ---------- */
-let avg=null,heard=0,gap=0,confs=[],al=null,hist=[],lastT=performance.now(),jobState="";
+let avg=null,heard=0,gap=0,confs=[],al=null,hist=[],lastT=performance.now(),jobState="",quiet=0;
+const REARM=30; /* seconds without a leak before an answered alert can be raised again */
 const num=(id,lo,hi,d)=>{const v=parseFloat($(id).value);return v>=lo&&v<=hi?v:d};
 const fmt=v=>v<10?v.toFixed(2):Math.round(v).toLocaleString("en");
 const clock=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
@@ -250,8 +264,8 @@ function step(){const now=performance.now(),dt=Math.min(1,(now-lastT)/1000);last
  CL.forEach((k,i)=>{$("bar-"+k).style.width=avg[i]*100+"%";$("pc-"+k).textContent=Math.round(avg[i]*100)+"%"});
  if(sure&&c===3){heard+=dt;gap=0;confs.push(avg[3])}else if((gap+=dt)>1.5){heard=0;confs=[]}
  const hold=num("hold",3,600,10);$("fill").setAttribute("y",32-32*Math.min(1,heard/hold));$("dropt").textContent="Leak heard for "+Math.floor(heard)+" s";
- if(heard>=hold&&!al&&!jobState)raise();if(heard===0&&jobState)jobState="";
- if(al){if(sure&&c===3)al.sec=heard;$("alit").textContent=fmt(al.rate*al.sec/60)+" L"}}
+ const open=!!al;if(heard>=hold&&!al&&!jobState)raise();quiet=sure&&c===3?0:quiet+dt;if(jobState&&quiet>=REARM){jobState="";rooms()}
+ if(al){if(open&&sure&&c===3)al.sec+=dt;$("alit").textContent=fmt(al.rate*al.sec/60)+" L"}}
 function raise(){const rate=num("rate",.05,10,.5),loc=$("loc").value.trim()||"Demo washroom",cf=Math.round(100*confs.reduce((a,b)=>a+b,0)/confs.length),t=new Date(),s=Math.round(heard),day=Math.round(rate*1440);
  al={rate,sec:heard,loc};$("aloc").textContent=loc;$("aconf").textContent=cf+"%";$("aconfl").textContent=source==="demo"?"confidence on this computer-made sound":"average confidence";$("aday").textContent=fmt(day)+" L";
  $("ren").textContent=`Possible water leak\nLocation: ${loc}\nA steady leak sound was heard for ${s} seconds at ${clock(t)}. Model confidence: ${cf}%.\nEstimated loss if not fixed: about ${fmt(day)} litres a day, assuming ${rate} litres a minute.\nPlease check the toilet fill valve and taps, repair the leak and confirm when done.`;
@@ -259,18 +273,18 @@ function raise(){const rate=num("rate",.05,10,.5),loc=$("loc").value.trim()||"De
  $("alert").hidden=false;if(source==="demo")$("alert").scrollIntoView({block:"nearest"});log("Leak alert raised, "+cf+"% confidence");rooms()}
 function endAlert(){al=null;jobState="";$("alert").hidden=true;rooms()}
 function log(t){hist.unshift([clock(new Date()),al?al.loc:$("loc").value,t]);drawHist()}
-$("approve").onclick=()=>{log("Repair request approved");al=null;jobState="ok";$("alert").hidden=true;rooms("Repair approved")};
+$("approve").onclick=()=>{log("Repair request approved");al=null;jobState="ok";$("alert").hidden=true;rooms()};
 $("dismiss").onclick=()=>{log("Marked as not a leak");al=null;jobState="no";$("alert").hidden=true;rooms()};
 /* ---------- 6. Drawing ---------- */
 const cv=$("pipe"),g2=cv.getContext("2d");g2.fillStyle="#0B2E4A";g2.fillRect(0,0,1040,110);
 function pipe(){if(!source)return;const f=frame(ring,SR-N),W=1040,H=110,S=3;g2.drawImage(cv,-S,0);for(let b=0;b<BANDS;b++){const v=Math.max(0,Math.min(1,(f[b]+5)/6));const c=v<.5?[11+v*2*9,46+v*2*120,74+v*2*126]:[20+(v-.5)*2*215,166+(v-.5)*2*82,200+(v-.5)*2*52];g2.fillStyle=`rgb(${c.map(Math.round)})`;g2.fillRect(W-S,H-(b+1)*H/BANDS,S,H/BANDS+1)}}
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
-function rooms(st){const s=st||(al?"Possible leak":source?"Listening":"Not listening"),b=$("rooms");b.replaceChildren();
+function rooms(){const s=(al?"Possible leak":jobState==="ok"?"Repair approved":source?"Listening":"Not listening"),b=$("rooms");b.replaceChildren();
  const r=(a,x,y,cls,c2)=>b.append(el("tr",{},el("td",{textContent:a}),el("td",{},el("span",{className:"tag "+cls,textContent:x})),el("td",{},el("span",{className:"tag "+c2,textContent:y}))));
  r($("loc").value||"Demo washroom",s,"Live",al?"red":"live","live");r("Example washroom B","Normal","Sample data","","");r("Example washroom C","Normal","Sample data","","")}
 function drawHist(){const b=$("hist");b.replaceChildren();if(!hist.length)b.append(el("tr",{},el("td",{colSpan:3,textContent:"No alerts yet."})));hist.slice(0,12).forEach(h=>b.append(el("tr",{},...h.map(t=>el("td",{textContent:t})))))}
 const count=(l,s)=>clips.filter(c=>c.label===l&&c.set===s).length;
-function draw(){$("practice").hidden=!clips.some(c=>c.practice);
+function draw(){$("mine").hidden=!mine;$("recnote").hidden=!published;$("practice").hidden=!clips.some(c=>c.practice);
  $("pickc").replaceChildren(...CL.map(l=>{const b=el("button",{onclick(){pickL=l;draw()}},el("b",{textContent:NAME[l]}),el("span",{textContent:`${count(l,"train")} training, ${count(l,"test")} test`}));b.setAttribute("aria-pressed",l===pickL);return b}));
  document.querySelectorAll("#picks button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===pickS);b.onclick=()=>{pickS=b.dataset.s;draw()}});
  const cs=clips.filter(c=>c.label===pickL&&c.set===pickS);$("clips").replaceChildren(...(cs.length?cs.map((c,i)=>{const d=el("button",{textContent:"Delete",onclick(){clips=clips.filter(k=>k!==c);if(c.set==="train")model=null;store();draw()}});d.setAttribute("aria-label","Delete clip "+(i+1));return el("span",{className:"clip"},el("button",{textContent:"Play "+(i+1),onclick(){play(c.x)}}),d)}):[el("span",{className:"soft",textContent:"No clips here yet."})]));
@@ -298,8 +312,8 @@ $("rec").onclick=async()=>{const m=$("recmsg"),b=$("rec"),label=pickL,set=pickS;
  const n=recbuf.reduce((a,x)=>a+x.length,0),x=new Float32Array(n);let o=0;recbuf.forEach(k=>{x.set(k,o);o+=k.length});recbuf=null;stop();const k=addClips(x,label,set);m.textContent=`Added ${k} ${set==="train"?"training":"test"} clips of ${label}.`}catch(e){recbuf=null;stop();m.textContent=fail(e)}b.disabled=false};
 $("file").onchange=async e=>{let k=0,bad=0;for(const f of e.target.files){try{const b=await new OfflineAudioContext(1,1,SR).decodeAudioData(await f.arrayBuffer()),x=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++)b.getChannelData(c).forEach((v,i)=>x[i]+=v/b.numberOfChannels);k+=addClips(x,pickL,pickS)}catch(_){bad++}}$("recmsg").textContent=`Added ${k} clips of ${pickL}.`+(bad?` ${bad} file(s) could not be read.`:"");e.target.value=""};
 $("go").onclick=async()=>{const b=$("go");stop();b.disabled=true;model=await fit(clips.filter(c=>c.set==="train"),p=>b.textContent=`Training ${Math.round(p*100)}%`);store();draw();show("results")};
-$("save").onclick=()=>{const u=URL.createObjectURL(new Blob(["window.DAMAA_DATA="+JSON.stringify(pack())+";"],{type:"text/javascript"}));el("a",{href:u,download:"damaa-data.js"}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
-$("open").onchange=async e=>{try{unpack(JSON.parse((await e.target.files[0].text()).replace(/^window\.DAMAA_DATA=/,"").replace(/;\s*$/,"")));store();draw();$("recmsg").textContent="Project file opened."}catch(_){$("recmsg").textContent="That file is not a Dama'a project file."}e.target.value=""};
+$("save").onclick=()=>{base=new Date().toISOString();store();const u=URL.createObjectURL(new Blob(["window.DAMAA_DATA="+JSON.stringify(pack())+";"],{type:"text/javascript"}));el("a",{href:u,download:"damaa-data.js"}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$("open").onchange=async e=>{try{const d=JSON.parse((await e.target.files[0].text()).replace(/^window\.DAMAA_DATA=/,"").replace(/;\s*$/,""));unpack(d);if(stamp(d)>base)base=stamp(d);store();draw();$("recmsg").textContent="Project file opened."}catch(_){$("recmsg").textContent="That file is not a Dama'a project file."}e.target.value=""};
 /* Computer-made water sounds: filtered noise for the rush of water, plus short falling tones for bubbles and drips. */
 function water(l,seed,sec=10){const r=rng(seed),F=SR/5,n=sec*SR,x=new Float32Array(n+F),k={silence:0,tap:70,flush:26,leak:9}[l];let a=0,b=0,c=0;
  const q=.9+r()*.2,ph=r()*6;for(let i=0;i<x.length;i++){const w=r()*2-1,t=i/SR;a+=.45*q*(w-a);b+=.06*q*(w-b);c+=.012*(w-c);
@@ -315,6 +329,8 @@ async function makeDemo(){const items=[];for(const l of CL){for(let k=1;k<=3;k++
  demo=await fit(items,()=>{});draw()}
 function playDemo(l){stop();endAlert();demoL=l;loopIn(water(l,90+CL.indexOf(l)),"demo")}
 $("loadp").onclick=()=>{clips=[];for(const l of CL)for(let k=1;k<=4;k++)cut(water(l,k*10+CL.indexOf(l))).forEach(x=>clips.push({id:uid++,label:l,set:k<4?"train":"test",practice:true,x}));model=null;store();draw();$("recmsg").textContent="Practice sounds loaded. Press Train the model."};
+$("usemine").onclick=()=>{stop();endAlert();unpack(mine);mine=null;store();put("b");draw()};
+$("dropmine").onclick=()=>{if(confirm("Delete the older clips saved in this browser? This cannot be undone.")){mine=null;put("b");draw()}};
 function show(t){for(const s of["monitor","train","results","how"]){$(s).hidden=s!==t;document.querySelector(`[data-t=${s}]`)[s===t?"setAttribute":"removeAttribute"]("aria-current","page")}scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.t==="how"?intro.showModal():show(b.dataset.t));
 /* The pop-up opens once per browser tab, and again from "How it works" in the menu. */
@@ -322,7 +338,7 @@ const intro=$("intro");$("px").onclick=()=>intro.close();$("pgo").onclick=()=>{i
 try{if(!sessionStorage.getItem("intro")){sessionStorage.setItem("intro","1");intro.showModal()}}catch(e){intro.showModal()}
 $("loc").onchange=()=>rooms();
 $("bars").replaceChildren(...CL.map(l=>el("div",{className:l},el("span",{textContent:NAME[l]}),el("i",{},el("b",{id:"bar-"+l})),el("span",{id:"pc-"+l,textContent:"0%"}))));
-(async()=>{const s=await openDb();if(s&&s.clips&&s.clips.length)unpack(s);else if(window.DAMAA_DATA)unpack(window.DAMAA_DATA);show("monitor");drawHist();draw();setInterval(step,200);setInterval(pipe,40);makeDemo()})();
+(async()=>{const[own,kept]=await openDb();choose(own,window.DAMAA_DATA,kept);show("monitor");drawHist();draw();setInterval(step,200);setInterval(pipe,40);makeDemo()})();
 </script>
 </body>
 </html>

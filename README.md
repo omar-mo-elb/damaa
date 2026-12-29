@@ -46,7 +46,17 @@ This repository is the only copy we edit. Commit after each real change: new rec
 
 ## Who made what
 
-Claude wrote the first version of this code and the wording of the repair request. The team recorded the sounds, trained and tested the model, and made the changes shown in the commit history. Update this line so that it stays true.
+Claude wrote the first version of this code and the wording of the repair request. The team recorded the sounds, trained and tested the model, and made the changes shown in the commit history. For the second model, Claude chose and cut the dataset clips, trained the model and fixed bugs at the team's direction, and the team supplied three phone recordings (two flushes and one tap). Update this line so that it stays true.
+
+## Second model, trained on real recordings
+
+The published `damaa-data.js` holds a second model, separate from the computer-made demo above. The microphone, the "Play test" buttons and the Results page use it. It names 57 of its 60 test clips correctly, including 15 of 15 leak clips. That covers these recordings only. It has not been tested on a live microphone.
+
+Most clips come from [Water Leakage Voice Data](https://huggingface.co/datasets/aemreozturk/water_leakage_voice_data), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite: Öztürk, A.E., Kıymık, E. & Özkök, K.M. *Novel dataset and model for restroom sound event classification.* Sci Rep 15, 32212 (2025). https://doi.org/10.1038/s41598-025-18154-z
+
+- **Leak** is one tap at 0.5 litres a minute, standing in for a leak. **Tap** is one tap at 4.3 litres a minute. **Silence** is the quiet part after a flush.
+- We cut one-second clips. Training clips also had their volume and tone changed, and some have our own background sound mixed in. Dataset test clips are unchanged and come from separate recordings.
+- One of our flush recordings is used for training and the other for testing. Our one tap recording is split between the two, so those test clips are easier.
 
 ## Limits
 
