@@ -7,7 +7,7 @@ Dama'a listens to water sounds and recognises a leak.
 | | Prototype today | Real product |
 | --- | --- | --- |
 | Sensor | Laptop microphone | Vibration sensor clipped onto the pipe |
-| Training data | Water sounds we recorded | New vibration recordings from real pipes |
+| Training data | Computer-made sounds for the demo, or clips recorded on the Train page | New vibration recordings from real pipes |
 | Status | Working | Planned, not yet built or tested |
 
 We use sound today because every laptop has a microphone. The method should carry over to vibration, but the model must be trained again on vibration data.
@@ -27,6 +27,8 @@ Open https://omar-mo-elb.github.io/damaa/ in Chrome or Edge on a laptop. There i
 If the demo will play sounds from a phone, train it on sounds played from that phone too. A speaker changes the sound.
 
 **Load practice sounds** makes computer-generated sounds so you can rehearse the screens. Never report a score from them.
+
+**The demo on the Monitor page** plays computer-made leak, tap and flush sounds. When the page opens, a small model trains in the browser on other computer-made sounds, then recognises these live. No score is shown for it, because it says nothing about real water.
 
 ## Change it
 

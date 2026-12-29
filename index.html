@@ -102,8 +102,11 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 <section id="monitor">
 <h1 id="mhead">Listening for hidden water waste</h1>
 <p class="soft" id="mstate"></p>
-<div class="proto"><div><b>Today: a prototype using sound</b>This laptop's microphone listens to water sounds we recorded. The "leak" is a thin trickle of water, standing in for a real leak.</div><div><b>The real product: a vibration sensor</b>It will clip onto the pipe and feel the water move. We have not built or tested it yet.</div></div>
-<div class="row"><button class="b p" id="mic">Start microphone</button><span id="tests" class="row"></span></div>
+<div class="proto"><div><b>Today: a prototype using sound</b>The AI listens to the sound of water. The demo sounds below are made by computer and stand in for real ones.</div><div><b>The real product: a vibration sensor</b>It will clip onto the pipe and feel it shake as water moves, so room noise should matter less. We have not built or tested it yet.</div></div>
+<h2>Try the demo</h2>
+<p>Turn your sound on and play the leak. After 10 seconds, Dama'a raises an alert.</p>
+<div class="row"><span id="demo" class="row"></span><button class="b p" id="mic">Start microphone</button><span id="tests" class="row"></span></div>
+<p class="soft" style="margin:12px 0 0">These are computer-made sounds, not recordings. The AI is live: it was trained in your browser on other computer-made sounds. A real sensor would feel vibration in the pipe instead of listening.</p>
 <div class="stage">
 <div class="pipewrap"><canvas id="pipe" width="1040" height="110" role="img" aria-label="Moving picture of the sound, low pitch at the bottom and high pitch at the top"></canvas></div>
 <div class="hear">
@@ -113,7 +116,7 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 </div></div>
 <div class="alert" id="alert" role="alert" hidden>
 <h2>Possible leak at <span id="aloc"></span></h2>
-<div class="facts"><div><b id="aconf"></b>average confidence</div><div><b id="alit"></b>lost so far (estimate)</div><div><b id="aday"></b>a day if not fixed (estimate)</div></div>
+<div class="facts"><div><b id="aconf"></b><span id="aconfl">average confidence</span></div><div><b id="alit"></b>lost so far (estimate)</div><div><b id="aday"></b>a day if not fixed (estimate)</div></div>
 <h2 style="font-size:18px;color:var(--ink)">Repair request, waiting for approval</h2>
 <div class="req"><div id="ren"></div><div id="rar" lang="ar" dir="rtl"></div></div>
 <div class="row"><button class="b p" id="approve">Approve request</button><button class="b" id="dismiss">Not a leak</button></div>
@@ -144,22 +147,22 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 <h2>Prototype today, vibration sensor next</h2>
 <p>Water moving through a pipe makes sound, and it also makes the pipe vibrate. We use sound today because every laptop has a microphone. The real product would use vibration.</p>
 <div class="tw"><table><thead><tr><th></th><th>Prototype today</th><th>Real product</th></tr></thead><tbody>
-<tr><th>Sensor</th><td>Laptop microphone</td><td>Vibration sensor clipped onto the pipe</td></tr>
-<tr><th>What it picks up</th><td>Sound in the air</td><td>Vibration in the pipe wall</td></tr>
-<tr><th>Training data</th><td>Water sounds we recorded</td><td>New vibration recordings from real pipes</td></tr>
+<tr><th>Sensor</th><td>Demo sounds, or a laptop microphone</td><td>Vibration sensor clipped onto the pipe</td></tr>
+<tr><th>What it picks up</th><td>Sound</td><td>Vibration in the pipe wall</td></tr>
+<tr><th>Training data</th><td>Computer-made sounds for the demo, or clips recorded on the Train page</td><td>New vibration recordings from real pipes</td></tr>
 <tr><th>Where the AI runs</th><td>In this web browser</td><td>On a small device beside the pipe</td></tr>
 <tr><th>Status</th><td>Working</td><td>Planned, not yet built or tested</td></tr></tbody></table></div>
 <h2>What the prototype does</h2>
 <ol class="how">
-<li><b>Listen.</b> The microphone gives 16,000 numbers a second. We look at one second at a time.</li>
+<li><b>Listen.</b> The sound arrives as 16,000 numbers a second. We look at one second at a time.</li>
 <li><b>Describe the sound.</b> We split each second into 32 pitch bands, from low to high. For each band we measure how strong it is, how much it varies, and how fast it changes. Together with the overall loudness, that makes 97 numbers.</li>
-<li><b>Recognise it.</b> A small neural network with 24 hidden units turns those 97 numbers into four scores: silence, tap, flush and leak. It learned from the clips on the Train page.</li>
+<li><b>Recognise it.</b> A small neural network with 24 hidden units turns those 97 numbers into four scores: silence, tap, flush and leak. For the demo it learned from computer-made sounds. It can also learn from clips recorded on the Train page.</li>
 <li><b>Wait before alerting.</b> We average the scores over about a second. An alert appears only when "leak" lasts for the time in the settings. The demo uses 10 seconds. A real one would wait much longer.</li>
 <li><b>Estimate the water.</b> Litres = leak rate × time. The rate is our assumption, not a measurement. At 0.5 litres a minute, a day is 0.5 × 1,440 = 720 litres.</li>
 <li><b>Ask a person.</b> The app fills in a repair request in English and Arabic. Nothing counts as approved until someone presses the button.</li>
 </ol>
 <h2>What it cannot do yet</h2>
-<p>It has only heard the sounds we recorded. A new washroom, pipe or microphone may need new clips. The method should carry over to vibration, but the model must be trained again on vibration data before we can say it works. It cannot measure how big a leak is.</p>
+<p>The demo has only heard computer-made sounds, so it does not show how well Dama'a would do in a real washroom. A new washroom, pipe or microphone may need new clips. The method should carry over to vibration, but the model must be trained again on vibration data before we can say it works. It cannot measure how big a leak is.</p>
 <h2>Privacy</h2>
 <p>Sound is processed inside this browser and is not sent anywhere. Live sound is not saved. Clips are saved only when you press Record or add a file.</p>
 </section>
@@ -172,8 +175,8 @@ dialog[open]{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><path d="M22 12v10l7 5"/></svg><div><b>3. Make sure</b><p>It alerts only if the leak sound keeps going, not for a quick tap.</p></div></li>
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="17" cy="13" r="8"/><path d="M4 38c0-8 5-12 13-12 3 0 5 .5 7 1.5M26 34l5 5 9-11"/></svg><div><b>4. Ask a person</b><p>It fills in a repair request in English and Arabic. A person approves it.</p></div></li>
 </ol>
-<div class="pnow"><p><b>Today:</b> a prototype that uses a laptop microphone. A thin trickle of water stands in for a leak.</p><p><b>Next:</b> a vibration sensor that clips onto the pipe. It is planned, not built yet.</p></div>
-<div class="pact"><button class="b p" id="pgo">Explore the prototype</button><button class="b" id="pmore">Read the full details</button></div>
+<div class="pnow"><p><b>Today:</b> a prototype that uses sound. The demo sounds, including the leak, are made by computer.</p><p><b>Next:</b> a vibration sensor that clips onto the pipe. It is planned, not built yet.</p></div>
+<div class="pact"><button class="b p" id="pgo">Try the demo</button><button class="b" id="pmore">Read the full details</button></div>
 </dialog>
 <script src="damaa-data.js"></script>
 <script>
@@ -203,7 +206,7 @@ function forward(z,M){const h=new Float64Array(HID),o=new Float64Array(4);
  for(let j=0;j<HID;j++){let s=M.b1[j];for(let i=0;i<NF;i++)s+=M.w1[j*NF+i]*z[i];h[j]=s>0?s:0}
  for(let c=0;c<4;c++){let s=M.b2[c];for(let j=0;j<HID;j++)s+=M.w2[c*HID+j]*h[j];o[c]=s}
  const mx=Math.max(...o),e=Array.from(o,v=>Math.exp(v-mx)),t=e.reduce((a,b)=>a+b);return{h,p:e.map(v=>v/t)}}
-const predict=x=>forward(norm(features(x),model),model).p;
+const predict=(x,M=model)=>forward(norm(features(x),M),M).p;
 async function fit(items,tick){const r=rng(7),X=items.map(c=>features(c.x)),Y=items.map(c=>CL.indexOf(c.label)),n=X.length;
  const mu=Array(NF).fill(0),sd=Array(NF).fill(0);X.forEach(f=>f.forEach((v,i)=>mu[i]+=v/n));X.forEach(f=>f.forEach((v,i)=>sd[i]+=(v-mu[i])**2/n));
  const M={mu,sd:sd.map(v=>Math.max(Math.sqrt(v),.05)),b1:Array(HID).fill(0),b2:Array(4).fill(0),w1:Array.from({length:HID*NF},()=>(r()-.5)*.2),w2:Array.from({length:4*HID},()=>(r()-.5)*.4)};
@@ -234,15 +237,15 @@ async function micOn(){if(stream)return;const a=ctx();
  const s=a.createMediaStreamSource(stream);node=a.createScriptProcessor(1024,1,1);node.onaudioprocess=e=>push(e.inputBuffer.getChannelData(0));s.connect(node);node.connect(a.destination)}
 function stop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(node){node.disconnect();node.onaudioprocess=null;node=null}clearInterval(timer);timer=null;if(playing){try{playing.stop()}catch(e){}playing=null}source=null;ring.fill(0);filled=0;avg=null;heard=0;gap=0}
 function play(x,loop){const a=ctx(),b=a.createBuffer(1,x.length,SR);b.copyToChannel(x,0);const s=a.createBufferSource();s.buffer=b;s.loop=!!loop;s.connect(a.destination);s.start();return s}
-function playTest(label){stop();endAlert();const set=clips.filter(c=>c.label===label&&c.set==="test");const x=new Float32Array(set.length*SR);set.forEach((c,i)=>x.set(c.x,i*SR));
- source="clips";playing=play(x,true);let o=0,last=performance.now();timer=setInterval(()=>{const now=performance.now();let n=Math.min(SR,Math.round((now-last)*SR/1000));last=now;const y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[(o+i)%x.length];o+=n;if(n)push(y)},60);draw()}
+function playTest(label){stop();endAlert();const set=clips.filter(c=>c.label===label&&c.set==="test");const x=new Float32Array(set.length*SR);set.forEach((c,i)=>x.set(c.x,i*SR));loopIn(x,"clips")}
+function loopIn(x,from){source=from;playing=play(x,true);let o=0,last=performance.now();timer=setInterval(()=>{const now=performance.now();let n=Math.min(SR,Math.round((now-last)*SR/1000));last=now;const y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[(o+i)%x.length];o+=n;if(n)push(y)},60);draw()}
 /* ---------- 5. Live decision and alert ---------- */
 let avg=null,heard=0,gap=0,confs=[],al=null,hist=[],lastT=performance.now(),jobState="";
 const num=(id,lo,hi,d)=>{const v=parseFloat($(id).value);return v>=lo&&v<=hi?v:d};
 const fmt=v=>v<10?v.toFixed(2):Math.round(v).toLocaleString("en");
 const clock=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-function step(){const now=performance.now(),dt=Math.min(1,(now-lastT)/1000);lastT=now;if(!source||!model||filled<SR)return;
- const p=predict(ring);avg=avg?avg.map((v,i)=>v*.65+p[i]*.35):p;const c=avg.indexOf(Math.max(...avg)),sure=avg[c]>=.6;
+function step(){const now=performance.now(),dt=Math.min(1,(now-lastT)/1000);lastT=now;const M=source==="demo"?demo:model;if(!source||!M||filled<SR)return;
+ const p=predict(ring,M);avg=avg?avg.map((v,i)=>v*.65+p[i]*.35):p;const c=avg.indexOf(Math.max(...avg)),sure=avg[c]>=.6;
  $("label").textContent=sure?NAME[CL[c]]:"Not sure";$("label").className=sure&&c===3?"leak":"";
  CL.forEach((k,i)=>{$("bar-"+k).style.width=avg[i]*100+"%";$("pc-"+k).textContent=Math.round(avg[i]*100)+"%"});
  if(sure&&c===3){heard+=dt;gap=0;confs.push(avg[3])}else if((gap+=dt)>1.5){heard=0;confs=[]}
@@ -250,10 +253,10 @@ function step(){const now=performance.now(),dt=Math.min(1,(now-lastT)/1000);last
  if(heard>=hold&&!al&&!jobState)raise();if(heard===0&&jobState)jobState="";
  if(al){if(sure&&c===3)al.sec=heard;$("alit").textContent=fmt(al.rate*al.sec/60)+" L"}}
 function raise(){const rate=num("rate",.05,10,.5),loc=$("loc").value.trim()||"Demo washroom",cf=Math.round(100*confs.reduce((a,b)=>a+b,0)/confs.length),t=new Date(),s=Math.round(heard),day=Math.round(rate*1440);
- al={rate,sec:heard,loc};$("aloc").textContent=loc;$("aconf").textContent=cf+"%";$("aday").textContent=fmt(day)+" L";
+ al={rate,sec:heard,loc};$("aloc").textContent=loc;$("aconf").textContent=cf+"%";$("aconfl").textContent=source==="demo"?"confidence on this computer-made sound":"average confidence";$("aday").textContent=fmt(day)+" L";
  $("ren").textContent=`Possible water leak\nLocation: ${loc}\nA steady leak sound was heard for ${s} seconds at ${clock(t)}. Model confidence: ${cf}%.\nEstimated loss if not fixed: about ${fmt(day)} litres a day, assuming ${rate} litres a minute.\nPlease check the toilet fill valve and taps, repair the leak and confirm when done.`;
  $("rar").textContent=`احتمال وجود تسرّب مياه\nالموقع: ${loc}\nسُمع صوت تسرّب متواصل لمدة ${s} ثانية عند الساعة ${clock(t)}. نسبة ثقة النموذج: ${cf}%.\nالهدر المقدّر إذا لم يُصلح: نحو ${fmt(day)} لتر في اليوم، على افتراض ${rate} لتر في الدقيقة.\nيرجى فحص صمام تعبئة المرحاض والصنابير، وإصلاح التسرّب، ثم تأكيد الإنجاز.`;
- $("alert").hidden=false;log("Leak alert raised, "+cf+"% confidence");rooms()}
+ $("alert").hidden=false;if(source==="demo")$("alert").scrollIntoView({block:"nearest"});log("Leak alert raised, "+cf+"% confidence");rooms()}
 function endAlert(){al=null;jobState="";$("alert").hidden=true;rooms()}
 function log(t){hist.unshift([clock(new Date()),al?al.loc:$("loc").value,t]);drawHist()}
 $("approve").onclick=()=>{log("Repair request approved");al=null;jobState="ok";$("alert").hidden=true;rooms("Repair approved")};
@@ -272,13 +275,13 @@ function draw(){$("practice").hidden=!clips.some(c=>c.practice);
  document.querySelectorAll("#picks button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.s===pickS);b.onclick=()=>{pickS=b.dataset.s;draw()}});
  const cs=clips.filter(c=>c.label===pickL&&c.set===pickS);$("clips").replaceChildren(...(cs.length?cs.map((c,i)=>{const d=el("button",{textContent:"Delete",onclick(){clips=clips.filter(k=>k!==c);if(c.set==="train")model=null;store();draw()}});d.setAttribute("aria-label","Delete clip "+(i+1));return el("span",{className:"clip"},el("button",{textContent:"Play "+(i+1),onclick(){play(c.x)}}),d)}):[el("span",{className:"soft",textContent:"No clips here yet."})]));
  const has=l=>count(l,"train")>=5,ready=has("silence")&&has("leak")&&(has("tap")||has("flush"));$("go").disabled=!ready;$("go").textContent=model?"Train again":"Train the model";$("save").disabled=!clips.length;$("loadp").hidden=clips.some(c=>!c.practice);
- $("mic").textContent=source==="mic"?"Stop":source?"Stop":"Start microphone";$("mic").className=source?"b":"b p";$("mic").disabled=!model;
+ $("mic").textContent=source==="mic"?"Stop":source?"Stop":"Start microphone";$("mic").className=source?"b":"b p";$("mic").hidden=!model&&!source;$("demo").replaceChildren(...["leak","tap","flush"].map(l=>{const b=el("button",{className:"b"+(l==="leak"&&!source?" p":""),disabled:!demo,textContent:demo?`Play ${l} sound`:"Getting ready",onclick(){playDemo(l)}});return b}));
  $("tests").replaceChildren(...(model?CL.filter(l=>count(l,"test")).map(l=>el("button",{className:"b",textContent:`Play test: ${NAME[l].toLowerCase()}`,onclick(){playTest(l)}})):[]));
- $("mstate").textContent=model?"Start the microphone, or play clips the model never learned from.":"There is no trained model yet. Go to Train and record your sounds, or load the practice sounds.";
- $("src").textContent=source==="mic"?"Prototype input: laptop microphone":source?"Prototype input: recorded test sounds":"";if(!source){$("label").textContent="Not listening";$("label").className="";$("fill").setAttribute("y",32);$("dropt").textContent="Leak heard for 0 s"}
+ $("mstate").textContent=model?"Play a demo sound, start the microphone, or play clips the model never learned from.":"Play a sound and watch the AI recognise it.";
+ $("src").textContent=source==="mic"?"Prototype input: laptop microphone":source==="demo"?"Demo input: computer-made "+demoL+" sound":source?"Prototype input: recorded test sounds":"";if(!source){$("label").textContent="Not listening";$("label").className="";$("fill").setAttribute("y",32);$("dropt").textContent="Leak heard for 0 s"}
  rooms();results()}
 function results(){const R=$("resbody");R.replaceChildren();const t=clips.filter(c=>c.set==="test");
- if(!model||!t.length){R.append(el("p",{textContent:!model?"Train a model first.":"Record some test clips to check the model. It should be judged on sounds it has never heard."}));return}
+ if(!model||!t.length){R.append(el("p",{textContent:!model?"There is no score yet. The demo sounds are computer-made, so a score on them would not tell you how Dama'a does with real water. To get a real score, record training and test clips on the Train page.":"Record some test clips to check the model. It should be judged on sounds it has never heard."}));return}
  const cm=CL.map(()=>[0,0,0,0]),wrong=[];t.forEach(c=>{const p=predict(c.x),k=p.indexOf(Math.max(...p)),y=CL.indexOf(c.label);cm[y][k]++;if(k!==y)wrong.push([c,CL[k],p[k]])});
  const ok=t.length-wrong.length,falseA=cm.slice(0,3).reduce((a,r)=>a+r[3],0),lk=cm[3].reduce((a,b)=>a+b);
  R.append(el("p",{},el("span",{className:"big",textContent:`${ok} of ${t.length}`})),el("p",{textContent:`one-second test clips named correctly (${Math.round(100*ok/t.length)}%). The model learned from ${model.n} other clips.${t.length<40?" This is a small test, so treat it as an early sign.":""}`}),
@@ -297,18 +300,29 @@ $("file").onchange=async e=>{let k=0,bad=0;for(const f of e.target.files){try{co
 $("go").onclick=async()=>{const b=$("go");stop();b.disabled=true;model=await fit(clips.filter(c=>c.set==="train"),p=>b.textContent=`Training ${Math.round(p*100)}%`);store();draw();show("results")};
 $("save").onclick=()=>{const u=URL.createObjectURL(new Blob(["window.DAMAA_DATA="+JSON.stringify(pack())+";"],{type:"text/javascript"}));el("a",{href:u,download:"damaa-data.js"}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 $("open").onchange=async e=>{try{unpack(JSON.parse((await e.target.files[0].text()).replace(/^window\.DAMAA_DATA=/,"").replace(/;\s*$/,"")));store();draw();$("recmsg").textContent="Project file opened."}catch(_){$("recmsg").textContent="That file is not a Dama'a project file."}e.target.value=""};
-function synth(l,r){const x=new Float32Array(SR);let lo=0,hp=0,pv=0,g=.7+r()*.6,ph=r()*6,q=.25+r()*.1;for(let i=0;i<SR;i++){const w=r()*2-1;lo+=q*(w-lo);hp=w-pv;pv=w;const t=i/SR;
- x[i]=l==="silence"?.002*g*lo:l==="tap"?.12*g*(lo+.35*w):l==="flush"?.35*g*(lo*.9)*(1+.5*Math.sin(2*Math.PI*(2.5*t)+ph)):.012*g*hp}
- if(l==="flush"){let s=0;for(let i=0;i<SR;i++){s+=.08*(x[i]-s);x[i]=s*3}}return x}
-$("loadp").onclick=()=>{const r=rng(3);clips=[];for(const l of CL)for(let i=0;i<40;i++)clips.push({id:uid++,label:l,set:i<30?"train":"test",practice:true,x:synth(l,r)});model=null;store();draw();$("recmsg").textContent="Practice sounds loaded. Press Train the model."};
+/* Computer-made water sounds: filtered noise for the rush of water, plus short falling tones for bubbles and drips. */
+function water(l,seed,sec=10){const r=rng(seed),F=SR/5,n=sec*SR,x=new Float32Array(n+F),k={silence:0,tap:70,flush:26,leak:9}[l];let a=0,b=0,c=0;
+ const q=.9+r()*.2,ph=r()*6;for(let i=0;i<x.length;i++){const w=r()*2-1,t=i/SR;a+=.45*q*(w-a);b+=.06*q*(w-b);c+=.012*(w-c);
+  x[i]=l==="silence"?b:l==="tap"?a-b+.25*w:l==="flush"?(3*b+.35*a)*(.75+.25*Math.sin(2*Math.PI*.3*t+ph))+2*c:.22*(w-a)}
+ for(let m=0;m<k*sec;m++){const o=Math.floor(r()*n),f=l==="flush"?180+r()*500:l==="tap"?500+r()*2200:1300+r()*1500,d=l==="flush"?.05:l==="tap"?.012:.022,g=(l==="leak"?.5:l==="tap"?.5:.6)*(.3+r()*.7);
+  for(let i=0;i<d*6*SR&&o+i<x.length;i++){const t=i/SR;x[o+i]+=g*Math.exp(-t/d)*Math.min(1,i/16)*Math.sin(2*Math.PI*f*(1+1.5*t)*t)}}
+ for(let i=0;i<F;i++)x[i]=x[i]*Math.sqrt(i/F)+x[n+i]*Math.sqrt(1-i/F);const y=x.slice(0,n);
+ let e=0;y.forEach(v=>e+=v*v);const g={silence:.002,tap:.12,flush:.16,leak:.06}[l]*q/Math.sqrt(e/n);return y.map(v=>Math.max(-1,Math.min(1,v*g)))}
+const cut=x=>Array.from({length:x.length/SR},(_,i)=>x.slice(i*SR,(i+1)*SR));
+/* The demo has its own small model, so it works on first visit and never mixes with recorded clips or their score. */
+let demo=null,demoL="";
+async function makeDemo(){const items=[];for(const l of CL){for(let k=1;k<=3;k++)cut(water(l,k*10+CL.indexOf(l))).forEach(x=>items.push({label:l,x}));await new Promise(r=>setTimeout(r))}
+ demo=await fit(items,()=>{});draw()}
+function playDemo(l){stop();endAlert();demoL=l;loopIn(water(l,90+CL.indexOf(l)),"demo")}
+$("loadp").onclick=()=>{clips=[];for(const l of CL)for(let k=1;k<=4;k++)cut(water(l,k*10+CL.indexOf(l))).forEach(x=>clips.push({id:uid++,label:l,set:k<4?"train":"test",practice:true,x}));model=null;store();draw();$("recmsg").textContent="Practice sounds loaded. Press Train the model."};
 function show(t){for(const s of["monitor","train","results","how"]){$(s).hidden=s!==t;document.querySelector(`[data-t=${s}]`)[s===t?"setAttribute":"removeAttribute"]("aria-current","page")}scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.t==="how"?intro.showModal():show(b.dataset.t));
 /* The pop-up opens once per browser tab, and again from "How it works" in the menu. */
-const intro=$("intro");$("px").onclick=$("pgo").onclick=()=>intro.close();$("pmore").onclick=()=>{intro.close();show("how")};intro.onclick=e=>{if(e.target===intro)intro.close()};
+const intro=$("intro");$("px").onclick=()=>intro.close();$("pgo").onclick=()=>{intro.close();show("monitor")};$("pmore").onclick=()=>{intro.close();show("how")};intro.onclick=e=>{if(e.target===intro)intro.close()};
 try{if(!sessionStorage.getItem("intro")){sessionStorage.setItem("intro","1");intro.showModal()}}catch(e){intro.showModal()}
 $("loc").onchange=()=>rooms();
 $("bars").replaceChildren(...CL.map(l=>el("div",{className:l},el("span",{textContent:NAME[l]}),el("i",{},el("b",{id:"bar-"+l})),el("span",{id:"pc-"+l,textContent:"0%"}))));
-(async()=>{const s=await openDb();if(s&&s.clips&&s.clips.length)unpack(s);else if(window.DAMAA_DATA)unpack(window.DAMAA_DATA);show("monitor");drawHist();draw();setInterval(step,200);setInterval(pipe,40)})();
+(async()=>{const s=await openDb();if(s&&s.clips&&s.clips.length)unpack(s);else if(window.DAMAA_DATA)unpack(window.DAMAA_DATA);show("monitor");drawHist();draw();setInterval(step,200);setInterval(pipe,40);makeDemo()})();
 </script>
 </body>
 </html>
