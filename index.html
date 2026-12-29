@@ -88,7 +88,7 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 <section id="monitor">
 <h1 id="mhead">Listening for hidden water waste</h1>
 <p class="soft" id="mstate"></p>
-<div class="proto"><div><b>Today: a prototype using sound</b>This laptop's microphone listens to water sounds we recorded.</div><div><b>The real product: a vibration sensor</b>It will clip onto the pipe and feel the water move. We have not built or tested it yet.</div></div>
+<div class="proto"><div><b>Today: a prototype using sound</b>This laptop's microphone listens to water sounds we recorded. The "leak" is a thin trickle of water, standing in for a real leak.</div><div><b>The real product: a vibration sensor</b>It will clip onto the pipe and feel the water move. We have not built or tested it yet.</div></div>
 <div class="row"><button class="b p" id="mic">Start microphone</button><span id="tests" class="row"></span></div>
 <div class="stage">
 <div class="pipewrap"><canvas id="pipe" width="1040" height="110" role="img" aria-label="Moving picture of the sound, low pitch at the bottom and high pitch at the top"></canvas></div>
@@ -114,7 +114,7 @@ ol.how{padding-left:22px;max-width:72ch}ol.how li{margin-bottom:12px}
 
 <section id="train" hidden>
 <h1>Teach Dama'a your sounds</h1>
-<p>These sound recordings stand in for the vibration data the real sensor would collect. Record each sound, then press Train. Aim for 30 training clips and 10 test clips of each. If you cannot record a flush, you can train without it. Record the test clips separately, in a different washroom if you can.</p>
+<p>These sound recordings stand in for the vibration data the real sensor would collect. For <b>Leak</b>, open a tap to a thin trickle or pour water slowly from a bottle. Record each sound, then press Train. Aim for 30 training clips and 10 test clips of each. If you cannot record a flush, you can train without it. Record the test clips separately, in a different washroom if you can.</p>
 <fieldset><legend>1. Which sound?</legend><div class="pick" id="pickc"></div></fieldset>
 <fieldset><legend>2. What is it for?</legend><div class="pick two" id="picks"><button data-s="train"><b>Training</b><span>The model learns from these</span></button><button data-s="test"><b>Test</b><span>Kept aside to check the model honestly</span></button></div></fieldset>
 <fieldset><legend>3. Record</legend><div class="row"><button class="b p" id="rec">Record 10 seconds</button><label class="b">Add audio files<input type="file" id="file" accept="audio/*" multiple hidden></label><button class="b" id="loadp">Load practice sounds</button></div><div id="recmsg" aria-live="polite"></div></fieldset>
