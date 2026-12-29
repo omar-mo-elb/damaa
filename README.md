@@ -14,7 +14,7 @@ We use sound today because every laptop has a microphone. The method should carr
 
 ## Run it
 
-Open `index.html` in Chrome or Edge on a laptop. There is nothing to install.
+Open https://omar-mo-elb.github.io/damaa/ in Chrome or Edge on a laptop. There is nothing to install.
 
 ## Teach it (Omar)
 
@@ -22,18 +22,15 @@ Open `index.html` in Chrome or Edge on a laptop. There is nothing to install.
 2. Switch to **Test** and record 10 seconds per sound, in a different washroom if you can.
 3. Record only in an empty washroom, with permission. Play the clips and delete any with a voice in them.
 4. Press **Train the model**, then read **Results**. Write down the score and any mistake.
-5. Press **Save project file** and put `damaa-data.js` in this folder, next to `index.html`.
+5. Press **Save project file**. Then upload `damaa-data.js` at https://github.com/omar-mo-elb/damaa/upload/main and press **Commit changes**. The live page updates in a minute or two.
 
 If the demo will play sounds from a phone, train it on sounds played from that phone too. A speaker changes the sound.
 
 **Load practice sounds** makes computer-generated sounds so you can rehearse the screens. Never report a score from them.
 
-## Put it online (Ashley)
+## Change it
 
-1. Create a public GitHub repository and upload everything in this folder. This is your first commit.
-2. In the repository, open Settings, then Pages. Deploy from the `main` branch.
-3. Open the link in a private window and check that it works without a login.
-4. Commit again after each real change: new recordings, a new model, a fix. That is your version history.
+This repository is the only copy we edit. Commit after each real change: new recordings, a new model, a fix. The live page updates by itself.
 
 ## Explain it
 
